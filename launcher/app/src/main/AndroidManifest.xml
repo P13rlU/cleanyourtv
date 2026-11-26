@@ -76,7 +76,10 @@
         <provider android:authorities="com.skyworth.tv.sdk.provider" />
     </queries>
 
+    <!-- usesCleartextTraffic: Continue watching posters from a home Jellyfin server over http; the code allows http
+         only to LAN addresses (ContinueWatching.isLan). -->
     <application
+        android:usesCleartextTraffic="true"
         android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
         android:banner="@drawable/banner"

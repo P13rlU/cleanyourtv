@@ -2358,13 +2358,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             View anchor = stats.getVisibility() == View.VISIBLE ? stats : findViewById(R.id.leftBlock);
             Rect a = new Rect(0, 0, anchor.getWidth(), anchor.getHeight());
             root.offsetDescendantRectToMyCoords(anchor, a);
-            float y = a.bottom + 8 * density;
+            // 28dp, not 8: the cards then start below a rotating wallpaper's caption under the top buttons.
+            float y = a.bottom + 28 * density;
             if (continueRow.getY() != y) continueRow.setY(y);
             Rect g = new Rect(0, 0, grid.getWidth(), grid.getHeight());
             root.offsetDescendantRectToMyCoords(grid, g);
             float dockTop = g.top + grid.getPaddingTop();
             float rowBottom = y + (13 + 6 + 12 + ContinueRow.CARD_H_DP + 12) * density;
-            float heroTop = dockTop - 40 * density - hero.getHeight();
+            // 20dp: the measured gap under the title on a 1080p TCL G10 (40 hid the row 20dp above the title).
+            float heroTop = dockTop - 20 * density - hero.getHeight();
             continueRow.setFits(rowBottom <= heroTop);
         });
     }

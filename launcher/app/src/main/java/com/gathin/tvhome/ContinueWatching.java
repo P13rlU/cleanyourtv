@@ -14,7 +14,9 @@ import android.util.Log;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
+import java.net.InetAddress;
 import java.net.URL;
+import java.net.UnknownHostException;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -102,8 +104,13 @@ final class ContinueWatching {
 
                 String poster = str(c, TvContract.WatchNextPrograms.COLUMN_POSTER_ART_URI);
                 if (poster == null) poster = str(c, TvContract.WatchNextPrograms.COLUMN_THUMBNAIL_URI);
+                boolean fetchable = isFetchable(poster);
+                if (poster != null && !fetchable) {
+                    Uri skipped = Uri.parse(poster);
+                    Log.i(TAG, "poster skipped from " + pkg + ": " + skipped.getScheme() + "://" + skipped.getHost());
+                }
                 Item item = new Item(pkg, title, subtitle(c), str(c, TvContract.WatchNextPrograms.COLUMN_INTENT_URI),
-                        progress, isFetchable(poster) ? poster : null);
+                        progress, fetchable ? poster : null);
                 item.poster = cached(item.posterUri);
                 order.add(new long[]{engaged, items.size()});
                 items.add(item);
@@ -150,9 +157,24 @@ final class ContinueWatching {
 
     private static boolean isFetchable(String uri) {
         if (uri == null) return false;
-        String scheme = Uri.parse(uri).getScheme();
+        Uri u = Uri.parse(uri);
+        String scheme = u.getScheme();
         return "content".equals(scheme) || "android.resource".equals(scheme) || "file".equals(scheme)
-                || "https".equals(scheme) || "http".equals(scheme);
+                || "https".equals(scheme) || ("http".equals(scheme) && isLan(u.getHost()));
+    }
+
+    /**
+     * Plain http only to an address at home (a Jellyfin server such as Wholphin's posters use): it never crosses
+     * the internet unencrypted. Names are looked up, so call it off the main thread.
+     */
+    static boolean isLan(String host) {
+        if (host == null || host.isEmpty()) return false;
+        try {
+            InetAddress a = InetAddress.getByName(host);
+            return a.isSiteLocalAddress() || a.isLinkLocalAddress() || a.isLoopbackAddress();
+        } catch (UnknownHostException e) {
+            return false;
+        }
     }
 
     /** A web poster's bytes, or null. Capped so a broken server cannot fill the TV's 1 GB of RAM. */
@@ -203,7 +225,7 @@ final class ContinueWatching {
     private static Bitmap decode(ContentResolver cr, String uri) {
         Uri u = Uri.parse(uri);
         String scheme = u.getScheme();
-        if ("https".equals(scheme) || "http".equals(scheme)) {
+        if ("https".equals(scheme) || "http".equals(scheme)) {   // http only reaches here for a LAN host
             byte[] data = download(uri);
             if (data == null) return null;
             try {
