@@ -18,10 +18,11 @@
 
     <!-- Apps pinned to the dock row at the bottom, in this order. Missing apps are skipped. -->
     <string-array name="dock_apps">
-        <item>com.netflix.ninja</item>
+        <item>com.github.damontecres.wholphin</item>
+        <item>org.smarttube.stable</item>
+        <item>com.stremio.one</item>
         <item>com.amazon.amazonvideo.livingroom</item>
-        <item>com.google.android.youtube.tv</item>
-        <item>in.startv.hotstar</item>
+        <item>com.netflix.ninja</item>
     </string-array>
     <!-- With fewer dock_apps than columns (or a dock app that is not installed), the free dock slots take
          the first grid apps, so the dock never shows a gap. false leaves them empty (#162); a theme can
@@ -35,7 +36,7 @@
     </string-array>
 
     <!-- The TV's Live TV / tuner app, offered at the end of the Inputs menu. Leave empty to omit. -->
-    <string name="live_tv_package" translatable="false">com.mediatek.wwtv.tvcenter</string>
+    <string name="live_tv_package" translatable="false">com.tcl.tv</string>
 
     <!-- Open the Live TV app above the first time Home comes up after the TV is switched on, for sets that are
          mostly used for broadcast TV. Once per boot: Home after that stays Home. Can also be set with
@@ -150,7 +151,7 @@
          once, a press or hold within those 4 s repeats as usual, and the remote buttons below work again once the
          pause ends. With gamepad_passthrough on too, filtering stays off while a gamepad is connected. A theme can
          set it ("volume_pauses_filter"). -->
-    <bool name="volume_pauses_filter">false</bool>
+    <bool name="volume_pauses_filter">true</bool>
 
     <!-- true: Channel Up/Down do nothing while Home is in front. Unhandled, they open the TV's Live TV app (Sony
          BRAVIA, Android 9: com.sony.dtv.tvx), which is a stray press on a set nobody watches broadcast on. Inside any
@@ -185,6 +186,7 @@
          a temporary `Log.d` in the helper's `onKeyEvent`: `getKeyCode()`, `getScanCode()`, `getDeviceId()`, read
          after a HOME_KEY_SERVICE=1 rebuild. Leave empty to omit. -->
     <integer-array name="settings_key_keycodes">
+        <item>83</item>
     </integer-array>
     <!-- What those Settings buttons open: false, the TV's Settings; true, a small glass panel at the top right
          with TV settings, Display, Network, Apps (re-enable an app) and Launcher settings, over whatever is on screen.
@@ -245,6 +247,14 @@
          where the firmware hands KEYCODE_GUIDE (172) to the stock launcher and no app ever receives it. Leave empty
          to omit. -->
     <string-array name="app_keys" translatable="false">
+        <item>4065:org.smarttube.stable</item>
+        <item>4099:com.amazon.amazonvideo.livingroom</item>
+        <item>4062:com.netflix.ninja</item>
+        <item>4020:com.github.damontecres.wholphin</item>
+        <item>hold:83:display</item>
+        <item>4141:com.stremio.one</item>
+        <item>4001:com.tcl.tv</item>
+        <item>front:4001:guide:com.tcl.tv</item>
     </string-array>
 
     <!-- Package of the stock launcher, for TVs whose firmware turns it back on after it was disabled. XGIMI's
@@ -421,7 +431,7 @@
 
     <!-- Tiles per row in the grid; the dock always has this many slots. Tiles are 180dp wide at 4 columns and
          shrink to fit from 5 up (about 144dp at 5, 117dp at 6 on a 1080p TV). -->
-    <integer name="columns">4</integer>
+    <integer name="columns">5</integer>
 
     <!-- Basic motion is on; advanced effects are opt-in in the launcher's own Settings screen. -->
     <bool name="animations">true</bool>
@@ -486,14 +496,19 @@
          each time Home comes back, never polled. Needs READ_TV_LISTINGS, which build-and-install grants. Only
          local posters are shown (Jellyfin's, for one); rows whose poster is a web address get the app's own
          banner instead, so Home makes no network request. Hidden on a screen with no room above the dock.
-         Off by default. -->
-    <bool name="continue_watching">false</bool>
+         Off by default. This fork also downloads https:// posters, and http:// ones from a LAN address (INTERNET). -->
+    <bool name="continue_watching">true</bool>
 
     <!-- Each team's next game in the F1 panel's place under the clock, rotating with the theme's F1 weekend: the package
          of an add-on that publishes them (the Game Day add-on: io.github.justinnewman.gameday; contract in docs/modules.md).
          Empty = off: nothing is read or watched. The launcher only reads what the add-on publishes and never goes
          online. A theme can set "game_day". -->
     <string name="game_day" translatable="false"></string>
+
+    <!-- The weather now ("⛅ 12°") above Home's date and under the screensaver's clock: the package of an add-on that
+         publishes it (the Weather add-on: io.github.sumyabazar1.weather). Empty = off: nothing is read or watched. The
+         launcher only reads what the add-on publishes and never goes online. A theme can set "weather_now". -->
+    <string name="weather_now" translatable="false"></string>
 
     <!-- Time-of-day backdrop behind everything: a dark gradient that follows the clock, with a warm
          horizon glow around sunrise and sunset. 0 keeps the plain background (the default); 1 to 100
@@ -505,11 +520,6 @@
          Vilnius: 54.69 and 25.28. -->
     <string name="latitude" translatable="false"></string>
     <string name="longitude" translatable="false"></string>
-    <!-- The weather now ("⛅ 12°") above Home's date and under the screensaver's clock: the package of an add-on that
-         publishes it (the Weather add-on: io.github.sumyabazar1.weather). Empty = off: nothing is read or watched. The
-         launcher only reads what the add-on publishes and never goes online. A theme can set "weather_now". -->
-    <string name="weather_now" translatable="false"></string>
-
 
     <!-- Cinematic top shelf: the focused dock app's artwork, softened, fills the top of the screen in its
          colour; the shelf gets a larger name, a "Last opened" line (from the apps Home opened) and dock position
