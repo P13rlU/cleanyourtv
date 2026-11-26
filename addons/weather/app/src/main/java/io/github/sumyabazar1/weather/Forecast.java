@@ -136,6 +136,18 @@ final class Forecast {
                 (int) Math.round(humidity), (int) Math.round(current.optDouble("wind_speed_10m", 0)));
     }
 
+    /** The weather now only, for NowProvider: one request, no forecast days and no air quality. */
+    static Report now(double latitude, double longitude) throws IOException, JSONException {
+        String where = String.format(Locale.ROOT, "latitude=%.4f&longitude=%.4f", latitude, longitude);
+        JSONObject current = get("https://api.open-meteo.com/v1/forecast?" + where + "&models=icon_seamless"
+                + "&current=temperature_2m,relative_humidity_2m,weather_code,is_day&timezone=auto")
+                .getJSONObject("current");
+        double temp = current.getDouble("temperature_2m");
+        double humidity = current.getDouble("relative_humidity_2m");
+        return new Report(temp, temp, snowIfCold(current.getInt("weather_code"), temp, humidity),
+                current.getInt("is_day") == 1, new ArrayList<>(), -1, (int) Math.round(humidity), 0);
+    }
+
     /**
      * The models type precipitation by the air temperature, and around freezing they call rain what reaches the
      * ground as snow (ICON and GFS: "light rain" at 1 °C in a Ulaanbaatar blizzard). The wet-bulb temperature,
