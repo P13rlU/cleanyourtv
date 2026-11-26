@@ -49,7 +49,7 @@
                 android:format24Hour="HH:mm"
                 android:textColor="#E6FFFFFF"
                 android:textSize="120sp"
-                android:fontFamily="@string/font_extralight"
+                android:fontFamily="@string/font_regular"
                 android:letterSpacing="-0.04"
                 android:includeFontPadding="false" />
         </LinearLayout>
