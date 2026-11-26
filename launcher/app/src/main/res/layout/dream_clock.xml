@@ -49,6 +49,19 @@
                 android:textAllCaps="true" />
         </LinearLayout>
 
+        <!-- The weather now ("⛅ 12°") above the date, when weather_now names an add-on that answers. -->
+        <TextView
+            android:id="@+id/dreamWeather"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_marginTop="4dp"
+            android:textColor="#E6FFFFFF"
+            android:textSize="30sp"
+            android:fontFamily="@string/font_regular"
+            android:includeFontPadding="false"
+            android:visibility="gone" />
+
         <TextClock
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

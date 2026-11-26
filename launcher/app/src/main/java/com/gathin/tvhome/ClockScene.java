@@ -65,6 +65,8 @@ final class ClockScene {
     private String order;
     private Map<String, Set<String>> moods;
     private String latitude, longitude;
+    /** weather_now: the weather above the date; null when the key is off. */
+    private final WeatherNow weather;
 
     private final Runnable tick = new Runnable() {
         @Override
@@ -88,6 +90,11 @@ final class ClockScene {
                 glow.setGradientRadius((r - l) * 0.55f));
         colorIndex = random.nextInt(PALETTE.length);
         setGlow(PALETTE[colorIndex]);
+        android.widget.TextView weatherLine = root.findViewById(R.id.dreamWeather);
+        weather = WeatherNow.create(root.getContext(), Config.load(root.getContext()).weatherNow, handler, text -> {
+            weatherLine.setText(text);
+            weatherLine.setVisibility(text == null ? View.GONE : View.VISIBLE);
+        });
     }
 
     void start() {
@@ -100,11 +107,13 @@ final class ClockScene {
         handler.postDelayed(tick, MOVE_MS);
         clockRefresh.start();
         if (wallpaperFile != null && !wallpaperShown) loadWallpaper();
+        if (weather != null) weather.start();
     }
 
     void stop() {
         handler.removeCallbacksAndMessages(null);   // the tick and any glow steps still queued
         clockRefresh.stop();
+        if (weather != null) weather.stop();
         content.animate().cancel();
         wallpaperGeneration++;   // a decode still running must not attach its picture to a stopped scene
     }

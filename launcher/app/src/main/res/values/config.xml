@@ -505,6 +505,11 @@
          Vilnius: 54.69 and 25.28. -->
     <string name="latitude" translatable="false"></string>
     <string name="longitude" translatable="false"></string>
+    <!-- The weather now ("⛅ 12°") above Home's date and under the screensaver's clock: the package of an add-on that
+         publishes it (the Weather add-on: io.github.sumyabazar1.weather). Empty = off: nothing is read or watched. The
+         launcher only reads what the add-on publishes and never goes online. A theme can set "weather_now". -->
+    <string name="weather_now" translatable="false"></string>
+
 
     <!-- Cinematic top shelf: the focused dock app's artwork, softened, fills the top of the screen in its
          colour; the shelf gets a larger name, a "Last opened" line (from the apps Home opened) and dock position

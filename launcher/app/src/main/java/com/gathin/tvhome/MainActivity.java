@@ -206,6 +206,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private TextView raceKicker, raceHeadline, raceSessions;
     /** game_day: each team's next game from an add-on, rotating in the race panel; null when the key is off. */
     private GameDay gameDay;
+    /** weather_now: the weather now above the date, from an add-on; null when the key is off. */
+    private WeatherNow weatherNow;
     private View raceBar;
     private LinearLayout racePager;
     private long rotationStart;
@@ -555,7 +557,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         greetingColor = greeting.getCurrentTextColor();
         if (!cfg.showGreeting) greeting.setVisibility(View.GONE);
         // Keep the other header layouts as designed: their extra lines change the block's centre.
-        if (!cfg.showGreeting && !cfg.dateBelowClock && !cfg.shamsiDate && !cfg.lunarDate
+        if (!cfg.showGreeting && !cfg.dateBelowClock && !cfg.shamsiDate && !cfg.lunarDate && cfg.weatherNow.isEmpty()
                 && !cfg.topMenu && !getResources().getBoolean(R.bool.rtl_menu_bar)) {
             centerCompactHeader();
         }
@@ -591,6 +593,24 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         raceBar = findViewById(R.id.raceBar);
         racePager = findViewById(R.id.racePager);
         gameDay = GameDay.create(this, cfg.gameDay, handler, this::updatePanel);
+        TextView weatherLine = findViewById(R.id.weatherNow);
+        weatherNow = WeatherNow.create(this, cfg.weatherNow, handler, text -> {
+            weatherLine.setText(text);
+            weatherLine.setVisibility(text == null ? View.GONE : View.VISIBLE);
+        });
+        if (weatherNow != null) {
+            // The line between clock and date spans the weather and the date together, 4dp past each end.
+            View divider = findViewById(R.id.clockDivider);
+            ((View) weatherLine.getParent()).addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+                ViewGroup.MarginLayoutParams dl = (ViewGroup.MarginLayoutParams) divider.getLayoutParams();
+                int height = Math.max(b - t + (int) (8 * density), (int) (26 * density));
+                if (dl.height != height) {
+                    dl.height = height;
+                    dl.bottomMargin = (int) (5 * density);
+                    divider.setLayoutParams(dl);
+                }
+            });
+        }
         // The rotation runs on the clock that never jumps: setting the TV's time must not stall or stretch a turn.
         rotationStart = SystemClock.elapsedRealtime();
         showStats = cfg.showStats;
@@ -1079,6 +1099,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (openInputsIfAsked(intent)) return;
         if (intent == null || !intent.hasCategory(Intent.CATEGORY_HOME)) return;
         if (gameDay != null && !stopped) gameDay.read();
+        if (weatherNow != null && !stopped) weatherNow.read();
         grid.scrollToPosition(0);
         lastFocused = 0;
         lastFocusedKey = adapter.getItemCount() > 0 ? adapter.keyAt(0) : null;
@@ -1159,6 +1180,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
         if (showStats) startStats();
         if (gameDay != null) gameDay.start();
+        if (weatherNow != null) weatherNow.start();
         sky.update();
         wallpaperPlayer.start();
         handler.postDelayed(minuteTick, MINUTE_MS);
@@ -1345,6 +1367,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         startPending = null;   // leaving Home before the network came back: the boot's app stays closed
         stopStats();
         if (gameDay != null) gameDay.stop();
+        if (weatherNow != null) weatherNow.stop();
         handler.removeCallbacks(turnTick);
         if (lamp != null) lamp.stop();
         cancelPendingFocusScroll();
