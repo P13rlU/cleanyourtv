@@ -7,7 +7,9 @@ else is the upstream launcher. The branch is [`my-tv`](https://github.com/P13rlU
 
 ![Home with the weather above the date and the Continue watching row](docs/showcase/tcl-43t69c-home.jpg)
 
-![The clock screensaver with the weather](docs/showcase/tcl-43t69c-screensaver.jpg)
+![The first Continue watching card focused, zoom and ring in full](docs/showcase/tcl-43t69c-first-card.jpg)
+
+Screenshots from the TV with the launcher in English (`"locale": "en"`); the city is blurred.
 
 **Built and tested on:** TCL 43T69C (`G10_4K_GB_NF_32BIT`, Google TV 12, `STT2.230203.001` AS50), with launcherx and
 setupwraith disabled ([`examples/tcl-55p7k`](examples/tcl-55p7k/), the fourth unit) and this launcher as Home with
