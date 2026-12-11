@@ -40,9 +40,6 @@ final class ContinueRow extends LinearLayout {
         void onRowDown();
 
         void onRowOpen(ContinueWatching.Item item);
-
-        /** True for a view in the top bar, whose Down is allowed to land here. */
-        boolean inTopBar(View view);
     }
 
     static final int CARD_W_DP = 160, CARD_H_DP = 90;
@@ -107,14 +104,14 @@ final class ContinueRow extends LinearLayout {
         addView(scroller, new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
     }
 
-    // Focus only comes here on purpose: Up from the dock, Down from the top bar, or along the row. When the grid
+    // Focus only comes here on purpose: Up from the dock, Down from the top bar (both via focusCard), or along the row. When the grid
     // rebuilds its tiles the focused one is detached and Android hands focus to the first focusable view, which
     // is a card: that stray focus goes straight back to the dock.
     private final android.view.ViewTreeObserver.OnGlobalFocusChangeListener strayFocus = this::onGlobalFocus;
 
     private void onGlobalFocus(View oldFocus, View newFocus) {
         if (newFocus == null || !isInRow(newFocus)) return;
-        boolean wanted = focusRequested || (oldFocus != null && (isInRow(oldFocus) || host.inTopBar(oldFocus)));
+        boolean wanted = focusRequested || (oldFocus != null && isInRow(oldFocus));
         focusRequested = false;
         if (!wanted) post(host::onRowDown);
     }
@@ -144,11 +141,6 @@ final class ContinueRow extends LinearLayout {
 
     boolean isShowing() {
         return getVisibility() == VISIBLE && hasItems();
-    }
-
-    /** The first card's id, for the top bar's Down; View.NO_ID while the row is not on screen. */
-    int firstCardId() {
-        return isShowing() ? cardViews.get(0).getId() : View.NO_ID;
     }
 
     void setItems(List<ContinueWatching.Item> items) {
@@ -329,15 +321,19 @@ final class ContinueRow extends LinearLayout {
                     host.onRowDown();
                     return true;
                 // The scroller moves the focus itself and, unlike Android's own focus search in the grid, without
-                // a click; so click here, as Up and Down do.
+                // a click; so click here, as Up and Down do. Its search is called here, not left to it: when the
+                // cards fit it does not scroll and hands the key to the window's search, which goes by the row's
+                // layout position (setY moves it only on screen) and found the top bar's Inputs left of the last card.
                 case KeyEvent.KEYCODE_DPAD_LEFT:
                     if (index == 0) return true;              // the row's start: stay put
                     v.playSoundEffect(SoundEffectConstants.NAVIGATION_LEFT);
-                    return false;
+                    scroller.arrowScroll(FOCUS_LEFT);
+                    return true;
                 case KeyEvent.KEYCODE_DPAD_RIGHT:
                     if (index == cardViews.size() - 1) return true;   // the row's end: stay put
                     v.playSoundEffect(SoundEffectConstants.NAVIGATION_RIGHT);
-                    return false;
+                    scroller.arrowScroll(FOCUS_RIGHT);
+                    return true;
                 default:
                     return false;
             }
