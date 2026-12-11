@@ -59,7 +59,6 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.SoundEffectConstants;
 import android.view.ViewGroup;
-import android.view.ViewParent;
 import android.view.ViewTreeObserver;
 import android.view.Window;
 import android.view.animation.AnimationUtils;
@@ -875,8 +874,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             if (event.getAction() != KeyEvent.ACTION_DOWN) return false;
             if (keyCode == KeyEvent.KEYCODE_DPAD_UP) return true;
             if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
-                // Back to the dock tile Up came from, not wherever the focus finder lands.
-                focusTile(singleRow ? lastFocused : lastFocused % COLUMNS);
+                // Back to where Up came from, not wherever the focus finder lands: the Continue watching row while
+                // it shows (its last card), else the dock tile. Handled here, so click as the focus finder would.
+                v.playSoundEffect(SoundEffectConstants.NAVIGATION_DOWN);
+                if (continueRow != null && continueRow.isShowing()) continueRow.focusCard();
+                else focusTile(singleRow ? lastFocused : lastFocused % COLUMNS);
                 return true;
             }
             int firstButton = btnInputs.getVisibility() == View.VISIBLE ? R.id.btnInputs : firstTopButton().getId();
@@ -1741,10 +1743,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     @Override
     public void onTileFocused(int position, View card) {
         lastFocused = position;
-        if (continueRow != null) {
-            continueRow.setWanted(position < COLUMNS);
-            updateTopBarDown();
-        }
+        if (continueRow != null) continueRow.setWanted(position < COLUMNS);
         lastFocusedKey = adapter.keyAt(position);
         // Focus restored before the first layout (cold start): the tile has no size yet, and the glass
         // would be sized to 2*pad. Run again once the tile is laid out.
@@ -2192,12 +2191,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 focusTile(lastFocused < COLUMNS ? lastFocused : 0);
             }
 
-            @Override public boolean inTopBar(View view) {
-                ViewGroup bar = findViewById(R.id.topButtons);
-                for (ViewParent p = view.getParent(); p != null; p = p.getParent()) if (p == bar) return true;
-                return false;
-            }
-
             @Override public void onRowOpen(ContinueWatching.Item item) {
                 Intent i = ContinueWatching.intentFor(MainActivity.this, item);
                 if (i == null) return;
@@ -2241,7 +2234,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             handler.post(() -> {
                 if (continueRow == null || isFinishing() || isDestroyed()) return;
                 continueRow.setItems(items);
-                updateTopBarDown();
             });
             // Then the posters, each swapped in as it arrives: the row does not wait for the slowest one.
             for (ContinueWatching.Item item : items) {
@@ -2251,15 +2243,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 });
             }
         }, "continue-watching").start();
-    }
-
-    /** The top bar's Down goes to the row while it is on screen, to the grid otherwise. */
-    private void updateTopBarDown() {
-        int target = continueRow == null ? View.NO_ID : continueRow.firstCardId();
-        ViewGroup bar = findViewById(R.id.topButtons);
-        for (int i = 0; i < bar.getChildCount(); i++) {
-            bar.getChildAt(i).setNextFocusDownId(target != View.NO_ID ? target : R.id.grid);
-        }
     }
 
     // ---- optional system stats (config.xml show_stats) --------------------------------------------
