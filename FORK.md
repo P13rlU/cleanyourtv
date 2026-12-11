@@ -36,6 +36,8 @@ publish none.
   - scrolling to a card keeps its 12dp zoom room in view: back on the first card the row used to stop flush with its
     edge and the focused card's zoom was cut off;
   - Left and Right between cards click, as the app grid does.
+  - Down from the top bar returns to the row (its last card) instead of the dock, with a click;
+  - Left from the last card stays in the row: with cards that fit, it used to jump to the top bar's Inputs pill.
 - **A bolder screensaver clock** (Outfit Regular instead of ExtraLight).
 - **This TV's `config.xml`:** a five-app dock, the remote's app buttons mapped (YouTube to SmartTube, Netflix,
   Prime Video, Disney+ to Stremio, TCL Channel to Wholphin, TV to Live TV with its guide, a held gear to the panel
